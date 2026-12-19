@@ -8,8 +8,8 @@
 <body>
     <h1>Бронирования</h1>
 
-    {% if error %}
-        <div class="error">{{ error }}</div>
+    {% if !error.is_empty() %}
+    <div class="error">{{ error }}</div>
     {% endif %}
 
     <table>

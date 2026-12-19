@@ -7,7 +7,7 @@ use axum::{
 };
 use askama::Template;
 use chrono::NaiveDate;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};   // <-- добавили Serialize
 use sqlx::{postgres::PgPoolOptions, PgPool};
 use std::sync::Arc;
 
@@ -30,7 +30,7 @@ struct Booking {
 #[template(path = "index.html")]
 struct IndexTemplate {
     bookings: Vec<Booking>,
-    error: Option<String>,
+    error: String,  
 }
 
 #[derive(Deserialize)]
@@ -78,7 +78,7 @@ async fn index(State(state): State<Arc<AppState>>) -> Html<String> {
     .await
     .unwrap_or_default();
 
-    let template = IndexTemplate { bookings, error: None };
+    let template = IndexTemplate { bookings, error: String::new() }; // <-- String
     Html(template.render().unwrap_or_else(|e| format!("Ошибка шаблона: {}", e)))
 }
 
@@ -104,7 +104,6 @@ async fn create_booking(
     match result {
         Ok(_) => Redirect::to("/").into_response(),
         Err(e) => {
-            // Показываем ошибку БД (например, от триггера) пользователю
             let bookings = sqlx::query_as::<_, Booking>(
                 "SELECT booking_id, booking_number, booking_date, booking_time, guest_count, status 
                  FROM restaurant.bookings ORDER BY booking_id"
@@ -115,7 +114,7 @@ async fn create_booking(
 
             let template = IndexTemplate {
                 bookings,
-                error: Some(format!("Ошибка базы данных: {}", e)),
+                error: format!("Ошибка базы данных: {}", e), // <-- String
             };
             (StatusCode::UNPROCESSABLE_ENTITY, Html(template.render().unwrap())).into_response()
         }
@@ -144,7 +143,7 @@ async fn delete_booking(
 
             let template = IndexTemplate {
                 bookings,
-                error: Some(format!("Ошибка удаления: {}", e)),
+                error: format!("Ошибка удаления: {}", e), // <-- String
             };
             (StatusCode::UNPROCESSABLE_ENTITY, Html(template.render().unwrap())).into_response()
         }
