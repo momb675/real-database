@@ -1,0 +1,6 @@
+body { font-family: sans-serif; margin: 20px; }
+table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
+th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+.error { color: red; background: #fee; padding: 10px; margin-bottom: 10px; }
+form { margin: 10px 0; }
+label { display: block; margin: 5px 0; }
