@@ -7,7 +7,7 @@ use axum::{
 };
 use askama::Template;
 use chrono::NaiveDate;
-use serde::{Deserialize, Serialize};   // <-- добавили Serialize
+use serde::{Deserialize, Serialize};   
 use sqlx::{postgres::PgPoolOptions, PgPool};
 use std::sync::Arc;
 
@@ -60,7 +60,7 @@ async fn main() {
     let app = Router::new()
         .route("/", get(index))
         .route("/bookings", post(create_booking))
-        .route("/bookings/:id/delete", post(delete_booking))
+        .route("/bookings/{id}/delete", post(delete_booking))
         .nest_service("/static", tower_http::services::ServeDir::new("static"))
         .with_state(state);
 
