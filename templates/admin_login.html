@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход администратора</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <h1>Вход администратора</h1>
+    {% if !error.is_empty() %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+    <form method="post" action="/admin/login">
+        <label>Пароль: <input type="password" name="password" required></label><br>
+        <button type="submit">Войти</button>
+        <a href="/">Назад</a>
+    </form>
+</body>
+</html>

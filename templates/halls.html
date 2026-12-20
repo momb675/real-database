@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Залы</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <h1>Залы</h1>
+    <a href="/admin">← В админ-панель</a>
+    {% if !error.is_empty() %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Название</th><th>Вместимость</th><th>Описание</th><th>Действия</th></tr>
+        </thead>
+        <tbody>
+            {% for h in halls %}
+            <tr>
+                <td>{{ h.hall_id }}</td>
+                <td>{{ h.name }}</td>
+                <td>{{ h.capacity }}</td>
+                <td>{{ h.description.as_deref().unwrap_or("") }}</td>
+                <td>
+                    <a href="/admin/halls/{{ h.hall_id }}/edit">Изменить</a>
+                    <form method="post" action="/admin/halls/{{ h.hall_id }}/delete" style="display:inline">
+                        <button type="submit">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Добавить зал</h2>
+    <form method="post" action="/admin/halls">
+        <label>Название: <input type="text" name="name" required></label><br>
+        <label>Вместимость: <input type="number" name="capacity" min="1" required></label><br>
+        <label>Описание: <input type="text" name="description"></label><br>
+        <button type="submit">Добавить</button>
+    </form>
+</body>
+</html>

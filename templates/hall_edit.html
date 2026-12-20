@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Редактировать зал</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <h1>Редактировать зал #{{ hall.hall_id }}</h1>
+    {% if !error.is_empty() %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+    <form method="post" action="/admin/halls/{{ hall.hall_id }}/edit">
+        <label>Название: <input type="text" name="name" value="{{ hall.name }}" required></label><br>
+        <label>Вместимость: <input type="number" name="capacity" value="{{ hall.capacity }}" min="1" required></label><br>
+        <label>Описание: <input type="text" name="description" value="{{ hall.description.as_deref().unwrap_or("") }}"></label><br>
+        <button type="submit">Сохранить</button>
+        <a href="/admin/halls">Отмена</a>
+    </form>
+</body>
+</html>
