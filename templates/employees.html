@@ -10,7 +10,7 @@
 <tr>
 <td>{{ e.employee_id }}</td><td>{{ e.tab_number }}</td><td>{{ e.last_name }}</td>
 <td>{{ e.first_name }}</td><td>{{ e.position }}</td>
-<td>{{ e.hall_id.as_deref().unwrap_or("—") }}</td><td>{{ e.phone }}</td>
+<td>{% if let Some(h) = e.hall_id %}{{ h }}{% else %}—{% endif %}</td><td>{{ e.phone }}</td>
 <td>
 <a href="/admin/employees/{{ e.employee_id }}/edit">Изменить</a>
 <form method="post" action="/admin/employees/{{ e.employee_id }}/delete" style="display:inline"><button type="submit">Удалить</button></form>
