@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><title>Редактировать столик</title>
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<h1>Редактировать столик #{{ table.table_id }}</h1>
+{% if !error.is_empty() %}<div class="error">{{ error }}</div>{% endif %}
+<form method="post" action="/admin/tables/{{ table.table_id }}/edit">
+<label>ID зала: <input type="number" name="hall_id" value="{{ table.hall_id }}" required></label><br>
+<label>Номер: <input type="number" name="table_number" value="{{ table.table_number }}" min="1" required></label><br>
+<label>Вместимость: <input type="number" name="capacity" value="{{ table.capacity }}" min="1" required></label><br>
+<label>Тип: <input type="text" name="table_type" value="{{ table.table_type }}" required></label><br>
+<label>Статус: <input type="text" name="status" value="{{ table.status }}" required></label><br>
+<button type="submit">Сохранить</button><a href="/admin/tables">Отмена</a>
+</form></body></html>

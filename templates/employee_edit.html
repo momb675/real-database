@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><title>Редактировать сотрудника</title>
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<h1>Редактировать сотрудника #{{ employee.employee_id }}</h1>
+{% if !error.is_empty() %}<div class="error">{{ error }}</div>{% endif %}
+<form method="post" action="/admin/employees/{{ employee.employee_id }}/edit">
+<label>Табельный: <input type="text" name="tab_number" value="{{ employee.tab_number }}" required></label><br>
+<label>Фамилия: <input type="text" name="last_name" value="{{ employee.last_name }}" required></label><br>
+<label>Имя: <input type="text" name="first_name" value="{{ employee.first_name }}" required></label><br>
+<label>Отчество: <input type="text" name="middle_name" value="{{ employee.middle_name.as_deref().unwrap_or("") }}"></label><br>
+<label>Должность: <input type="text" name="position" value="{{ employee.position }}" required></label><br>
+<label>ID зала: <input type="number" name="hall_id" value="{{ employee.hall_id.unwrap_or(0) }}"></label><br>
+<label>Телефон: <input type="text" name="phone" value="{{ employee.phone }}" required></label><br>
+<button type="submit">Сохранить</button><a href="/admin/employees">Отмена</a>
+</form></body></html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><title>Редактировать гостя</title>
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<h1>Редактировать гостя #{{ guest.guest_id }}</h1>
+{% if !error.is_empty() %}<div class="error">{{ error }}</div>{% endif %}
+<form method="post" action="/admin/guests/{{ guest.guest_id }}/edit">
+<label>Фамилия: <input type="text" name="last_name" value="{{ guest.last_name }}" required></label><br>
+<label>Имя: <input type="text" name="first_name" value="{{ guest.first_name }}" required></label><br>
+<label>Отчество: <input type="text" name="middle_name" value="{{ guest.middle_name.as_deref().unwrap_or("") }}"></label><br>
+<label>Телефон: <input type="text" name="phone" value="{{ guest.phone }}" required></label><br>
+<label>Email: <input type="text" name="email" value="{{ guest.email.as_deref().unwrap_or("") }}"></label><br>
+<button type="submit">Сохранить</button><a href="/admin/guests">Отмена</a>
+</form></body></html>

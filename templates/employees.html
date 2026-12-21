@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><title>Сотрудники</title>
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<h1>Сотрудники</h1><a href="/admin">← В админ-панель</a>
+{% if !error.is_empty() %}<div class="error">{{ error }}</div>{% endif %}
+<table>
+<thead><tr><th>ID</th><th>Табельный</th><th>Фамилия</th><th>Имя</th><th>Должность</th><th>Зал</th><th>Телефон</th><th>Действия</th></tr></thead>
+<tbody>
+{% for e in employees %}
+<tr>
+<td>{{ e.employee_id }}</td><td>{{ e.tab_number }}</td><td>{{ e.last_name }}</td>
+<td>{{ e.first_name }}</td><td>{{ e.position }}</td>
+<td>{{ e.hall_id.as_deref().unwrap_or("—") }}</td><td>{{ e.phone }}</td>
+<td>
+<a href="/admin/employees/{{ e.employee_id }}/edit">Изменить</a>
+<form method="post" action="/admin/employees/{{ e.employee_id }}/delete" style="display:inline"><button type="submit">Удалить</button></form>
+</td>
+</tr>
+{% endfor %}
+</tbody></table>
+<h2>Добавить сотрудника</h2>
+<form method="post" action="/admin/employees">
+<label>Табельный: <input type="text" name="tab_number" required></label><br>
+<label>Фамилия: <input type="text" name="last_name" required></label><br>
+<label>Имя: <input type="text" name="first_name" required></label><br>
+<label>Отчество: <input type="text" name="middle_name"></label><br>
+<label>Должность: <select name="position"><option>официант</option><option>администратор</option></select></label><br>
+<label>ID зала (для официанта): <input type="number" name="hall_id"></label><br>
+<label>Телефон: <input type="text" name="phone" required></label><br>
+<button type="submit">Добавить</button>
+</form></body></html>

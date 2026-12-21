@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><title>Столики</title>
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<h1>Столики</h1><a href="/admin">← В админ-панель</a>
+{% if !error.is_empty() %}<div class="error">{{ error }}</div>{% endif %}
+<table>
+<thead><tr><th>ID</th><th>Зал</th><th>Номер</th><th>Вместимость</th><th>Тип</th><th>Статус</th><th>Действия</th></tr></thead>
+<tbody>
+{% for t in tables %}
+<tr>
+<td>{{ t.table_id }}</td><td>{{ t.hall_id }}</td><td>{{ t.table_number }}</td>
+<td>{{ t.capacity }}</td><td>{{ t.table_type }}</td><td>{{ t.status }}</td>
+<td>
+<a href="/admin/tables/{{ t.table_id }}/edit">Изменить</a>
+<form method="post" action="/admin/tables/{{ t.table_id }}/delete" style="display:inline"><button type="submit">Удалить</button></form>
+</td>
+</tr>
+{% endfor %}
+</tbody></table>
+<h2>Добавить столик</h2>
+<form method="post" action="/admin/tables">
+<label>ID зала: <input type="number" name="hall_id" required></label><br>
+<label>Номер: <input type="number" name="table_number" min="1" required></label><br>
+<label>Вместимость: <input type="number" name="capacity" min="1" required></label><br>
+<label>Тип: <select name="table_type"><option>обычный</option><option>VIP</option><option>у окна</option></select></label><br>
+<label>Статус: <select name="status"><option>свободен</option><option>занят</option><option>резерв</option></select></label><br>
+<button type="submit">Добавить</button>
+</form></body></html>
