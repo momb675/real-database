@@ -223,6 +223,20 @@ struct GuestForm {
     email: Option<String>,
 }
 
+#[derive(Template)]
+#[template(path = "admin_bookings.html")]
+struct AdminBookingsTemplate {
+    bookings: Vec<Booking>,
+    error: String,
+}
+
+#[derive(Template)]
+#[template(path = "booking_edit_admin.html")]
+struct BookingEditAdminTemplate {
+    booking: Booking,
+    error: String,
+}
+
 // MAIN
 
 #[tokio::main]
@@ -261,6 +275,9 @@ async fn main() {
         .route("/admin/guests", get(guests_list).post(guest_create))
         .route("/admin/guests/{id}/edit", get(guest_edit_form).post(guest_update))
         .route("/admin/guests/{id}/delete", post(guest_delete))
+        .route("/admin/bookings", get(admin_bookings_list).post(admin_booking_create))
+        .route("/admin/bookings/{id}/edit", get(admin_booking_edit_form).post(admin_booking_update))
+        .route("/admin/bookings/{id}/delete", post(admin_booking_delete))
         // статика
         .nest_service("/static", tower_http::services::ServeDir::new("static"))
         .with_state(state);
@@ -1110,6 +1127,179 @@ async fn guest_delete(
             let tpl = GuestsTemplate {
                 guests,
                 error: format!("Ошибка удаления: {}", e),
+            };
+            (
+                StatusCode::UNPROCESSABLE_ENTITY,
+                Html(tpl.render().unwrap()),
+            )
+                .into_response()
+        }
+    }
+}
+
+// АДМИН: БРОНИРОВАНИЯ
+
+async fn admin_bookings_list(State(state): State<Arc<AppState>>) -> Html<String> {
+    let bookings = sqlx::query_as::<_, Booking>(
+        "SELECT booking_id, booking_number, booking_date, booking_time, guest_count, status,
+                guest_id, table_id, waiter_id
+         FROM restaurant.bookings ORDER BY booking_id",
+    )
+    .fetch_all(&state.pool)
+    .await
+    .unwrap_or_default();
+
+    Html(
+        AdminBookingsTemplate {
+            bookings,
+            error: String::new(),
+        }
+        .render()
+        .unwrap(),
+    )
+}
+
+async fn admin_booking_edit_form(
+    State(state): State<Arc<AppState>>,
+    Path(id): Path<i32>,
+) -> Html<String> {
+    let booking = sqlx::query_as::<_, Booking>(
+        "SELECT booking_id, booking_number, booking_date, booking_time, guest_count, status,
+                guest_id, table_id, waiter_id
+         FROM restaurant.bookings WHERE booking_id = $1",
+    )
+    .bind(id)
+    .fetch_one(&state.pool)
+    .await
+    .unwrap();
+
+    Html(
+        BookingEditAdminTemplate {
+            booking,
+            error: String::new(),
+        }
+        .render()
+        .unwrap(),
+    )
+}
+
+async fn admin_booking_delete(
+    State(state): State<Arc<AppState>>,
+    Path(id): Path<i32>,
+) -> Response {
+    let res = sqlx::query("DELETE FROM restaurant.bookings WHERE booking_id = $1")
+        .bind(id)
+        .execute(&state.pool)
+        .await;
+
+    match res {
+        Ok(_) => Redirect::to("/admin/bookings").into_response(),
+        Err(e) => {
+            let bookings = sqlx::query_as::<_, Booking>(
+                "SELECT booking_id, booking_number, booking_date, booking_time, guest_count, status,
+                        guest_id, table_id, waiter_id
+                 FROM restaurant.bookings ORDER BY booking_id",
+            )
+            .fetch_all(&state.pool)
+            .await
+            .unwrap_or_default();
+
+            let tpl = AdminBookingsTemplate {
+                bookings,
+                error: format!("Ошибка удаления: {}", e),
+            };
+            (
+                StatusCode::UNPROCESSABLE_ENTITY,
+                Html(tpl.render().unwrap()),
+            )
+                .into_response()
+        }
+    }
+}
+
+async fn admin_booking_create(
+    State(state): State<Arc<AppState>>,
+    Form(form): Form<CreateBooking>,
+) -> Response {
+    let result = sqlx::query(
+        "INSERT INTO restaurant.bookings
+         (booking_number, booking_date, booking_time, guest_count, guest_id, table_id, waiter_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)",
+    )
+    .bind(&form.booking_number)
+    .bind(form.booking_date)
+    .bind(form.booking_time)
+    .bind(form.guest_count)
+    .bind(form.guest_id)
+    .bind(form.table_id)
+    .bind(form.waiter_id)
+    .execute(&state.pool)
+    .await;
+
+    match result {
+        Ok(_) => Redirect::to("/admin/bookings").into_response(),
+        Err(e) => {
+            let bookings = sqlx::query_as::<_, Booking>(
+                "SELECT booking_id, booking_number, booking_date, booking_time, guest_count, status,
+                        guest_id, table_id, waiter_id
+                 FROM restaurant.bookings ORDER BY booking_id",
+            )
+            .fetch_all(&state.pool)
+            .await
+            .unwrap_or_default();
+
+            let tpl = AdminBookingsTemplate {
+                bookings,
+                error: format!("Ошибка базы данных: {}", e),
+            };
+            (
+                StatusCode::UNPROCESSABLE_ENTITY,
+                Html(tpl.render().unwrap()),
+            )
+                .into_response()
+        }
+    }
+}
+
+async fn admin_booking_update(
+    State(state): State<Arc<AppState>>,
+    Path(id): Path<i32>,
+    Form(form): Form<BookingEditForm>,
+) -> Response {
+    let result = sqlx::query(
+        "UPDATE restaurant.bookings
+         SET booking_number = $1, booking_date = $2, booking_time = $3, guest_count = $4,
+             guest_id = $5, table_id = $6, waiter_id = $7, status = $8
+         WHERE booking_id = $9",
+    )
+    .bind(&form.booking_number)
+    .bind(form.booking_date)
+    .bind(form.booking_time)
+    .bind(form.guest_count)
+    .bind(form.guest_id)
+    .bind(form.table_id)
+    .bind(form.waiter_id)
+    .bind(&form.status)
+    .bind(id)
+    .execute(&state.pool)
+    .await;
+
+    match result {
+        Ok(_) => Redirect::to("/admin/bookings").into_response(),
+        Err(e) => {
+            let booking = sqlx::query_as::<_, Booking>(
+                "SELECT booking_id, booking_number, booking_date, booking_time, guest_count, status,
+                        guest_id, table_id, waiter_id
+                 FROM restaurant.bookings WHERE booking_id = $1",
+            )
+            .bind(id)
+            .fetch_one(&state.pool)
+            .await
+            .unwrap();
+
+            let tpl = BookingEditAdminTemplate {
+                booking,
+                error: format!("Ошибка базы данных: {}", e),
             };
             (
                 StatusCode::UNPROCESSABLE_ENTITY,

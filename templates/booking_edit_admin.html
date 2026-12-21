@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Редактировать бронь (админ)</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <h1>Редактировать бронь #{{ booking.booking_id }}</h1>
+    {% if !error.is_empty() %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+    <form method="post" action="/admin/bookings/{{ booking.booking_id }}/edit">
+        <label>Номер: <input type="text" name="booking_number" value="{{ booking.booking_number }}" required></label><br>
+        <label>Дата: <input type="date" name="booking_date" value="{{ booking.booking_date }}" required></label><br>
+        <label>Время: <input type="time" name="booking_time" value="{{ booking.booking_time }}" required></label><br>
+        <label>Гостей: <input type="number" name="guest_count" value="{{ booking.guest_count }}" min="1" required></label><br>
+        <label>ID гостя: <input type="number" name="guest_id" value="{{ booking.guest_id }}" required></label><br>
+        <label>ID столика: <input type="number" name="table_id" value="{{ booking.table_id }}" required></label><br>
+        <label>ID официанта: <input type="number" name="waiter_id" value="{{ booking.waiter_id }}" required></label><br>
+        <label>Статус:
+            <select name="status">
+                <option value="активна" {% if booking.status == "активна" %}selected{% endif %}>активна</option>
+                <option value="завершена" {% if booking.status == "завершена" %}selected{% endif %}>завершена</option>
+                <option value="отменена" {% if booking.status == "отменена" %}selected{% endif %}>отменена</option>
+            </select>
+        </label><br>
+        <button type="submit">Сохранить</button>
+        <a href="/admin/bookings">Отмена</a>
+    </form>
+</body>
+</html>

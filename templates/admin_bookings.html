@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Бронирования (админ)</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <h1>Бронирования (админ)</h1>
+    <a href="/admin">← В админ-панель</a>
+
+    {% if !error.is_empty() %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th><th>Номер</th><th>Дата</th><th>Время</th>
+                <th>Гостей</th><th>Статус</th><th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in bookings %}
+            <tr>
+                <td>{{ b.booking_id }}</td>
+                <td>{{ b.booking_number }}</td>
+                <td>{{ b.booking_date }}</td>
+                <td>{{ b.booking_time }}</td>
+                <td>{{ b.guest_count }}</td>
+                <td>{{ b.status }}</td>
+                <td>
+                    <a href="/admin/bookings/{{ b.booking_id }}/edit">Изменить</a>
+                    <form method="post" action="/admin/bookings/{{ b.booking_id }}/delete" style="display:inline">
+                        <button type="submit">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Добавить бронь</h2>
+    <form method="post" action="/admin/bookings">
+        <label>Номер брони: <input type="text" name="booking_number" required></label><br>
+        <label>Дата: <input type="date" name="booking_date" required></label><br>
+        <label>Время: <input type="time" name="booking_time" required></label><br>
+        <label>Гостей: <input type="number" name="guest_count" min="1" required></label><br>
+        <label>ID гостя: <input type="number" name="guest_id" required></label><br>
+        <label>ID столика: <input type="number" name="table_id" required></label><br>
+        <label>ID официанта: <input type="number" name="waiter_id" required></label><br>
+        <button type="submit">Создать</button>
+    </form>
+</body>
+</html>
